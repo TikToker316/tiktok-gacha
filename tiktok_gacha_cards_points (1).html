@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TikTokerガチャ</title>
+<style>
+:root{--pink:#ff174f;--ink:#171717}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 20%,#ffdce9,transparent 30%),radial-gradient(circle at 90% 35%,#dceaff,transparent 34%),linear-gradient(135deg,#fff,#f7f5ff);min-height:100vh}
+header{height:70px;background:#ffffffdf;display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;position:sticky;top:0;z-index:3;border-bottom:1px solid #eee}
+.brand{font-weight:900;font-size:clamp(18px,3vw,27px)}.brand b{color:var(--pink)}nav{display:flex;gap:8px;align-items:center}nav button,.pill{border:0;background:#f3f3f5;border-radius:24px;padding:10px 14px;font-weight:800}nav button.active{background:#fff;border-bottom:3px solid var(--pink);border-radius:12px 12px 0 0}
+main{max-width:1120px;margin:auto;padding:22px 16px 48px}.sub{text-align:center;color:#666;font-size:14px;font-weight:700;margin:8px 0 20px}
+.points{font-weight:900;background:#f3f3f3;border-radius:30px;padding:10px 14px;white-space:nowrap}.points span{color:#888;font-size:12px}
+.stage{position:relative;min-height:380px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.shelf{position:absolute;inset:0;display:grid;grid-template-columns:repeat(9,minmax(68px,1fr));gap:12px;align-content:center;opacity:.8;transform:rotate(-2deg);pointer-events:none}
+.mini{height:128px;border:5px solid #fff;border-radius:15px;box-shadow:0 8px 18px #66708035;background:linear-gradient(145deg,#d6f2ff,#f7dce8);display:flex;align-items:center;justify-content:center;font-size:30px;filter:blur(1px)}
+.pack{z-index:1;width:190px;height:300px;border-radius:24px;background:linear-gradient(120deg,#fff,#f1f1f8 45%,#fff);border:2px solid #d8d9e0;box-shadow:0 18px 36px #4c536344;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-2deg);position:relative}
+.pack:before,.pack:after{content:"";position:absolute;left:0;right:0;height:15px;background:repeating-linear-gradient(90deg,#ddd 0 3px,#f9f9f9 3px 6px)}.pack:before{top:0}.pack:after{bottom:0}
+.logo{width:76px;height:100px;background:var(--pink);border-radius:18px;display:grid;place-items:center;color:white;font-size:65px;box-shadow:0 8px 15px #ff174f44}.pack strong{margin-top:24px;font-size:20px}
+.rates{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;background:#ffffffdb;border-radius:16px;padding:14px;margin:12px auto 22px;max-width:800px;font-size:14px;font-weight:800}
+.rate{display:flex;align-items:center;gap:5px}.tag{padding:3px 8px;border-radius:6px;color:white;font-size:12px}.N{background:linear-gradient(120deg,#aaa,#eee);color:#333}.R{background:linear-gradient(120deg,#3788dc,#a5d9ff)}.SR{background:linear-gradient(120deg,#7145d8,#e2b7ff)}.SSR{background:linear-gradient(120deg,#d59b19,#fff0a3);color:#493000}.UR{background:linear-gradient(120deg,#00a6a6,#b7fff2);color:#003d3d}.LR{background:linear-gradient(120deg,#e9a900,#fff18b);color:#493000}.XR{background:linear-gradient(120deg,#f33,#ff9bdb,#65cfff,#b8f28a);color:#222}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.controls button,.primary{border:0;border-radius:40px;padding:16px 24px;font-size:17px;font-weight:900;cursor:pointer}.primary{background:#111;color:white;min-width:210px;box-shadow:0 8px 18px #0002}.secondary{background:#eee}.blue{background:#e9f1ff;color:#1761c9}
+select{border:0;border-radius:30px;padding:14px;font-weight:800;background:#eee}
+.section{margin:34px 0}.section h2{font-size:20px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.card{background:linear-gradient(145deg,#fff,#e9eaf0);border:3px solid #bfc3cc;border-radius:17px;padding:8px;box-shadow:0 8px 18px #27304a26;position:relative;min-width:0}
+.card .art{height:145px;border-radius:9px;display:grid;place-items:center;font-size:54px;background:linear-gradient(145deg,#bce8ff,#f7d6e7);overflow:hidden}
+.card .art img{width:100%;height:100%;object-fit:cover;display:block}
+.card .handle{font-size:10px;color:#666;overflow-wrap:anywhere}
+.card .followers{font-size:12px;font-weight:900;color:#222;margin-top:5px}
+.card .profilelink{display:inline-block;font-size:10px;color:#1761c9;text-decoration:none;margin:5px 2px 0}
+.card .name{font-weight:900;font-size:15px;margin:8px 2px 3px}.card .meta{font-size:11px;color:#666;display:flex;justify-content:space-between;gap:4px}.card .desc{font-size:11px;color:#555;margin:7px 2px;min-height:26px}.card .rarity{position:absolute;right:13px;top:13px;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:900}
+.card.UR{border-color:#18aaa5;box-shadow:0 8px 24px #18aaa544}.card.LR,.card.XR{border-color:#e5c45b;box-shadow:0 8px 24px #e4b83255}.card.XR{background:linear-gradient(140deg,#fff,#fff0fa,#e3f6ff);border-color:#e7a9d7}
+.empty{color:#777;text-align:center;padding:25px;background:#ffffffa8;border-radius:16px}
+.overlay{position:fixed;inset:0;background:#ffffffed;z-index:10;display:none;overflow:auto;padding:20px}.overlay.show{display:block}
+.close{position:fixed;right:18px;top:16px;border:0;border-radius:50%;width:48px;height:48px;font-size:24px;background:#f2f2f2;z-index:12}
+.resultwrap{max-width:440px;margin:48px auto 20px;text-align:center}.bigcard{transform:none;text-align:left;padding:12px;border-radius:22px;box-shadow:0 20px 45px #53608045}.bigcard .art{height:370px;font-size:100px}.bigcard .name{font-size:23px}.bigcard .desc{font-size:14px;min-height:0}.bigcard .meta{font-size:13px}.result-actions{display:flex;gap:10px;margin-top:20px}.result-actions button{flex:1}
+.admin{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;padding:14px;border-radius:14px}.admin input{padding:11px;border:1px solid #ddd;border-radius:10px;min-width:120px}
+@media(max-width:600px){header{padding:0 10px}.brand{font-size:17px}nav button{padding:8px;font-size:12px}.stage{min-height:300px}.pack{width:150px;height:245px}.shelf{grid-template-columns:repeat(6,1fr)}.mini{height:90px}.card .art{height:120px}.bigcard .art{height:330px}}
+</style></head>
+<body>
+<header><div class="brand"><b>✦</b> TikTokerガチャ</div><nav><div class="points" id="points">0 <span>pt</span></div><button class="active" onclick="showTab('gacha',this)">ガチャ</button><button onclick="showTab('book',this)">図鑑</button><button onclick="showTab('admin',this)">ポイント</button></nav></header>
+<main>
+<section id="gacha">
+<div class="sub">実在クリエイターのカードを集めよう！フォロワー数は2026年11月時点の公開情報を参考にした目安です。</div>
+<div class="stage"><div class="shelf" id="shelf"></div><div class="pack"><div class="logo">✦</div><strong>TikTokerガチャ</strong></div></div>
+<div class="rates"><b>排出率</b><span class="rate"><i class="tag XR">XR</i> 合成限定</span><span class="rate"><i class="tag LR">LR</i> 0.1%</span><span class="rate"><i class="tag UR">UR</i> 0.3%</span><span class="rate"><i class="tag SSR">SSR</i> 2%</span><span class="rate"><i class="tag SR">SR</i> 7.6%</span><span class="rate"><i class="tag R">R</i> 30%</span><span class="rate"><i class="tag N">N</i> 60%</span></div>
+<div class="controls"><select id="pool"><option value="all">通常ガチャ</option><option value="limited">R・SR・SSR限定</option><option value="lr">LR限定</option></select><select id="count"><option value="1">1回</option><option value="10">10連</option><option value="20">20連</option><option value="50">50連</option><option value="100">100連</option></select><button class="primary" onclick="draw()">ガチャを引く</button></div>
+<div class="sub" id="costline"></div>
+</section>
+<section id="book" class="section" style="display:none"><h2>獲得カード一覧</h2><div class="sub" id="bookcount"></div><div class="grid" id="collection"></div></section>
+<section id="admin" class="section" style="display:none"><h2>ポイント・設定</h2><p class="sub">テスト用ポイント追加。ポイントの正式な獲得方法は後から変更できます。</p><div class="admin"><input id="addpoints" type="number" min="1" value="1000"><button class="secondary" onclick="addPoints()">ポイントを追加</button><button class="secondary" onclick="resetGame()">データをリセット</button></div><p class="sub">カード獲得ポイント：N 2pt／R 4pt／SR 100pt／SSR 300pt／UR 500pt／LR 1,000pt。XRは同じLRカード2枚を図鑑で合成して作成。<br>R・SR・SSR限定ガチャの解放：2,000pt ／ LR100連の解放：15,000pt</p></section>
+</main>
+<div class="overlay" id="overlay"><button class="close" onclick="closeResult()">×</button><div class="resultwrap"><div id="resultcards"></div><div class="result-actions"><button class="primary" onclick="closeResult()">OK</button><button class="secondary" onclick="closeResult()">閉じる</button></div></div></div>
+<script>
+const roster=[
+{name:"はやたく",handle:"@wd7754",followers:"1,090万",rarity:"LR",emoji:"🎤",photo:"https://ai.userlocal.jp/images/tiktok/cache/wd7754_0c936.jpg",desc:"人形を使った表現・エンタメ動画",url:"https://www.tiktok.com/@wd7754"},
+{name:"景井ひな",handle:"@kageihina",followers:"1,010万",rarity:"LR",emoji:"✨",photo:"https://www.kkt.jp/kkt/24htv/images/2025/img_kagei_hina.jpg",desc:"メイク・ファッションなど幅広く活動",url:"https://www.tiktok.com/@kageihina"},
+{name:"SHUZO",handle:"@shuzo__3120",followers:"750万",rarity:"UR",emoji:"🔥",photo:"",desc:"人気TikTokクリエイター",url:"https://www.tiktok.com/@shuzo__3120"},
+{name:"ゆーり",handle:"@0906yu_rin",followers:"660万",rarity:"LR",emoji:"🍎",photo:"https://ignewsimg.s3.ap-northeast-1.wasabisys.com/Cm3uUFFpO58",desc:"日常・ライフスタイル系",url:"https://www.tiktok.com/@0906yu_rin"},
+{name:"なえなの",handle:"@naenano",followers:"370万",rarity:"SSR",emoji:"🌷",photo:"https://prtimes.jp/i/14312/32/ogp/d14312-32-853886-0.jpg",desc:"SNS・モデル・タレントとして活動",url:"https://www.tiktok.com/@naenano"},
+{name:"MINAMI",handle:"@minami.0819",followers:"330万",rarity:"SSR",emoji:"💙",photo:"https://ai.userlocal.jp/images/tiktok/?tk=minami.081_fd210",desc:"ダンス・日常系クリエイター",url:"https://www.tiktok.com/@minami.0819"},
+{name:"桜",handle:"@0808sakura",followers:"320万",rarity:"SSR",emoji:"🌸",photo:"https://prcdn.freetls.fastly.net/release_image/15757/329/15757-329-ac7e563d6b0007e72ff9bee254f6a31b-1128x865.png?auto=webp&fit=bounds&format=jpeg&height=480&width=720",desc:"ダンス・日常系クリエイター",url:"https://www.tiktok.com/@0808sakura"},
+{name:"ねお",handle:"@neoneo",followers:"200万",rarity:"SR",emoji:"🎀",photo:"https://www.watanabepro.co.jp/img/profile/20000071.jpg",desc:"モデル・動画クリエイター",url:"https://www.tiktok.com/@neoneo"},
+{name:"しなこ",handle:"@ssshinako",followers:"180万",rarity:"SR",emoji:"🍭",photo:"https://ai.userlocal.jp/images/tiktok/?tk=ssshinako_d5166",desc:"原宿系ファッション・お菓子・ASMR",url:"https://www.tiktok.com/@ssshinako"},
+{name:"中町綾",handle:"@ayanakamachi",followers:"170万",rarity:"SR",emoji:"💄",photo:"",desc:"美容・日常・エンタメ系",url:"https://www.tiktok.com/@ayanakamachi"},
+{name:"きりたんぽ",handle:"@kiritampo",followers:"160万",rarity:"SR",emoji:"🐣",photo:"https://ignewsimg.s3.ap-northeast-1.wasabisys.com/CcsIdxArDTA",desc:"動画クリエイター",url:"https://www.tiktok.com/@kiritampo"},
+{name:"まいきち",handle:"@maikichi0130",followers:"160万",rarity:"SR",emoji:"🐰",photo:"https://assets.st-note.com/img/1739344050-hL3FYqoyaEZT0l6u1cPWibj2.jpg",desc:"動画クリエイター・タレント",url:"https://www.tiktok.com/@maikichi0130"}
+]
+let state=JSON.parse(localStorage.getItem("tiktokGachaV4")||"null")||{points:53696,collection:{},unlockedLimited:false,unlockedLR100:false,total:0};
+// ユーザー依頼による一度だけのポイントリセット。カード図鑑や解放状態は保持。
+if(!localStorage.getItem("tiktokGachaPointsResetOnce")){state.points=0;localStorage.setItem("tiktokGachaPointsResetOnce","1");localStorage.setItem("tiktokGachaV4",JSON.stringify(state));}
+function save(){localStorage.setItem("tiktokGachaV4",JSON.stringify(state));document.getElementById("points").innerHTML=state.points.toLocaleString()+" <span>pt</span>";updateCost()}
+function showTab(id,b){["gacha","book","admin"].forEach(x=>document.getElementById(x).style.display=x===id?"block":"none");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");if(id==="book")renderBook()}
+function price(pool,n){if(pool==="all")return ({1:0,10:20,20:30,50:200,100:400})[n];if(pool==="limited")return ({1:20,10:100,20:300,50:400,100:800})[n];return ({1:500,10:600,20:1100,50:2000,100:1000})[n]}
+function updateCost(){let p=document.getElementById("pool").value,n=+document.getElementById("count").value;document.getElementById("costline").textContent="必要ポイント："+price(p,n).toLocaleString()+"pt"+(p==="limited"&&!state.unlockedLimited?"（解放に2,000pt）":p==="lr"&&n===100&&!state.unlockedLR100?"（100連解放に15,000pt）":"")}
+document.getElementById("pool").onchange=updateCost;document.getElementById("count").onchange=updateCost;
+function choose(pool){let list=roster.filter(x=>pool==="all"||pool==="limited"?pool==="all"||["R","SR","SSR"].includes(x.rarity):x.rarity==="LR");let weights={N:60,R:30,SR:7.6,SSR:2,UR:.3,LR:.1};let rarities=pool==="limited"?["R","SR","SSR"]:pool==="lr"?["LR"]:["N","R","SR","SSR","UR","LR"];let total=rarities.reduce((a,r)=>a+weights[r],0),v=Math.random()*total,r=rarities.find(r=>(v-=weights[r])<0)||rarities[0];let candidates=list.filter(x=>x.rarity===r);if(!candidates.length)candidates=list;return candidates[Math.floor(Math.random()*candidates.length)]}
+function draw(){let pool=document.getElementById("pool").value,n=+document.getElementById("count").value,cost=price(pool,n);if(pool==="limited"&&!state.unlockedLimited){if(state.points<2000)return alert("解放には2,000pt必要です");state.points-=2000;state.unlockedLimited=true;alert("R・SR・SSR限定ガチャを解放しました。もう一度引いてください");save();return}if(pool==="lr"&&n===100&&!state.unlockedLR100){if(state.points<15000)return alert("100連解放には15,000pt必要です");state.points-=15000;state.unlockedLR100=true;alert("LR100連を解放しました。もう一度引いてください");save();return}if(state.points<cost)return alert("ポイントが足りません");state.points-=cost;let got=[];for(let i=0;i<n;i++){let x=choose(pool);let key=x.name;state.collection[key]??={...x,count:0};state.collection[key].count++;state.points+=({N:2,R:4,SR:100,SSR:300,UR:500,LR:1000})[x.rarity]||0;if(x.rarity==="LR"&&state.collection[key].count>=2){state.collection[key].count-=2;state.collection[key].rarity="XR";state.collection[key].count++;state.collection[key].emoji="🌈";state.collection[key].desc="LRカード2枚から進化！"}got.push({...x,rarity:state.collection[key].rarity==="XR"?"XR":x.rarity})}state.total+=n;save();showResults(got)}
+function cardHTML(c,big=false){let art=c.photo?`<img src="${c.photo}" alt="${c.name}" onerror="this.remove()">`:(c.emoji||"⭐");return `<div class="card ${c.rarity} ${big?"bigcard":""}"><span class="rarity tag ${c.rarity}">${c.rarity}</span><div class="art">${art}</div><div class="name">${c.name}</div><div class="handle">${c.handle||""}</div><div class="followers">フォロワー ${c.followers||"—"}</div><div class="meta"><span>${c.desc||"クリエイター"}</span><b>${c.rarity}</b></div><a class="profilelink" href="${c.url||"#"}" target="_blank" rel="noopener">TikTokプロフィールを見る ↗</a></div>`}
+function showResults(got){document.getElementById("resultcards").innerHTML=got.length===1?cardHTML(got[0],true):`<h2>${got.length}枚ゲット！</h2><div class="grid">${got.map(c=>cardHTML(c)).join("")}</div>`;document.getElementById("overlay").classList.add("show")}
+function closeResult(){document.getElementById("overlay").classList.remove("show")}
+function renderBook(){let items=Object.values(state.collection);document.getElementById("bookcount").textContent=`獲得 ${items.length}種類 ／ ガチャ合計 ${state.total}回`;document.getElementById("collection").innerHTML=items.length?items.map(c=>`<div>${cardHTML(c)}<div class="sub">所持数：${c.count}枚</div></div>`).join(""):'<div class="empty">まだカードがありません。ガチャを引いてみよう！</div>'}
+function addPoints(){let n=Math.max(0,+document.getElementById("addpoints").value||0);state.points+=n;save();alert(n.toLocaleString()+"pt追加しました")}
+function resetGame(){if(confirm("ポイントとカードをすべてリセットしますか？")){state={points:0,collection:{},unlockedLimited:false,unlockedLR100:false,total:0};save();renderBook()}}
+document.getElementById("shelf").innerHTML=Array.from({length:27},(_,i)=>`<div class="mini">${["⭐","🎮","🎤","🌸","🎬","🍭"][i%6]}</div>`).join("");save();
+</script></body></html>
